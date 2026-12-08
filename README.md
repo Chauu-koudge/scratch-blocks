@@ -1,41 +1,62 @@
 # Venago Blocks
 
-The block library of the Venago block-coding editor (a fork of OpenBlock Blocks / Scratch
-Blocks, package name `openblock-blocks`): the Blockly-based block rendering plus the
-Arduino and MicroPython code generators.
+The Blockly/OpenBlock block rendering package used by the Venago editor.
 
-## What is new in this version
+This package is forked from `openblock-blocks`. It remains named `openblock-blocks` in `package.json` because `venago-gui` imports it by that package name.
 
-- Updates to the Arduino generators (`generators/arduino/arduino.js`).
-- Build and test page updates (`webpack.config.js`, `tests/custom_procedure_playground.html`).
+GitHub repo: https://github.com/Venago-Innovations/scratch_packaged
 
-The precompiled bundles used by the editor (`*_compressed.js`) are included. Rebuilding them
-needs Python 2 (Closure Compiler), so newer generators are added at runtime by the editor
-(see scratch-gui `src/lib/*-generators.js`).
+Recommended local folder name: `venago-blocks`
 
-## Run the whole Venago editor locally
+## Role In The System
 
-Venago is made of four projects that sit next to each other in one folder:
+`venago-blocks` renders the Scratch-style blocks and workspace. It is not started as a separate service. It is bundled into `venago-gui` by Webpack.
 
-| Folder | Repository | What it is |
-|---|---|---|
-| `venago-gui` | [scratch-gui](https://github.com/Chauu-koudge/scratch-gui) | The editor (React / Scratch GUI) |
-| `venago-vm` | [scratch-vm](https://github.com/Chauu-koudge/-scratch-vm) | Blocks, boards, sensors, runtime |
-| `venago-blocks` | [scratch-blocks](https://github.com/Chauu-koudge/scratch-blocks) | Blockly blocks and code generators |
-| `venago-link` | [scratch-link](https://github.com/Chauu-koudge/scratch-link) | Serial / Bluetooth connection and upload service |
+Important areas:
 
+- `core/colours.js` contains source color constants.
+- `blockly_compressed_*.js` and `blocks_compressed_*.js` contain compiled Blockly bundles.
+- `dist/` contains compiled files consumed by the GUI.
+- `shim/` exposes the compiled bundles to Webpack.
+
+## Current Venago Status
+
+Already present:
+
+- Venago palette updates in source color files
+- Venago palette updates in compiled bundles
+- compatibility with `venago-gui` through the inherited `openblock-blocks` package name
+
+Important limitation:
+
+- The GUI loads compiled bundles, not only `core/colours.js`.
+- If colors or Blockly internals change, source and compiled files must stay in sync.
+
+## Build
+
+For a normal fresh clone used by `venago-gui`, install dependencies without running the inherited build lifecycle:
+
+```bash
+npm install --ignore-scripts
 ```
-git clone https://github.com/Chauu-koudge/scratch-gui.git venago-gui
-git clone https://github.com/Chauu-koudge/-scratch-vm.git venago-vm
-git clone https://github.com/Chauu-koudge/scratch-blocks.git venago-blocks
-git clone https://github.com/Chauu-koudge/scratch-link.git venago-link
+
+The compiled Blockly bundles are committed, so this is enough for the editor to run.
+
+The inherited build command is:
+
+```bash
+npm run prepublish
 ```
 
-Install dependencies in each folder (`npm install`), then in two terminals:
+Checked on 2026-07-25:
 
-```
-cd venago-link && npm start
-cd venago-gui && set NODE_OPTIONS=--openssl-legacy-provider && npx webpack-dev-server --host 127.0.0.1 --port 8601
-```
+- rebuild failed on this machine because the script expects `python`/Python 2
+- `python3` exists, but the OpenBlock/Blockly build script explicitly requires Python 2
+- the existing compiled bundles are present and usable, but the build process should be modernized or Python 2 should be provided before deeper Blockly work
+- fresh clone dependency install passed with `npm install --ignore-scripts`
 
-Open http://127.0.0.1:8601
+## Upstream Credit
+
+Based on the MIT-licensed OpenBlock Blocks project:
+
+https://github.com/openblockcc/openblock-blocks
